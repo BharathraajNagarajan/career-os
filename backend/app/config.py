@@ -23,10 +23,17 @@ class BaseAppSettings(BaseSettings):
     environment: Environment = Environment.LOCAL
     log_level: LogLevel = "INFO"
     log_json: bool = True
+    auth_test_idp_enabled: bool = False
 
     @property
     def is_production(self) -> bool:
         return self.environment is Environment.PRODUCTION
+
+    @model_validator(mode="after")
+    def _refuse_test_idp_in_production(self) -> Self:
+        if self.auth_test_idp_enabled and self.is_production:
+            raise ValueError("AUTH_TEST_IDP_ENABLED must not be set when ENVIRONMENT=production")
+        return self
 
 
 class ModelPrice(BaseModel):

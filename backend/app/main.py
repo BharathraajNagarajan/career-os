@@ -12,6 +12,7 @@ from app.applications.router import router as applications_router
 from app.artifacts.storage import FilesystemStorage, StorageAdapter
 from app.auth.oidc import IdentityProvider
 from app.auth.router import router as auth_router
+from app.auth.synthetic_login import router as synthetic_login_router
 from app.config import Settings, get_settings
 from app.contacts.router import router as contacts_router
 from app.contacts.timeline import register_interaction_source
@@ -88,6 +89,8 @@ def create_app(
     install_error_handlers(app)
     app.include_router(health_router)
     app.include_router(auth_router)
+    if settings.auth_test_idp_enabled:
+        app.include_router(synthetic_login_router)
     app.include_router(profile_router)
     app.include_router(resumes_router)
     app.include_router(llm_router)
