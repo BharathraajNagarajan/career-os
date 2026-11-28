@@ -37,23 +37,24 @@ test("Home reflects the manual workflow and stays fresh without a reload", async
   await expect(region(page, "Review").getByText("Nothing is waiting for review.")).toBeVisible();
 
   await page.goto("/opportunities");
-  await page.getByLabel("Job description").fill(syntheticJd(tag));
+  await page.getByRole("textbox", { name: "Job description" }).fill(syntheticJd(tag));
   await page.getByRole("button", { name: "Add and extract" }).click();
   await expect(page.getByText("Added. Extraction is running.")).toBeVisible();
   const posting = page.locator("main a[href^='/opportunities/']").first();
   await expect(posting).toBeVisible();
   await posting.click();
+  await expect(page.getByText("Extraction finished.")).toBeVisible();
   await page.getByRole("button", { name: "Apply", exact: true }).click();
   await page.getByRole("button", { name: "Confirm apply" }).click();
   await expect(page.getByText("You applied to this posting.")).toBeVisible();
 
   await page.goto("/actions");
-  await page.getByLabel("Kind").selectOption("follow_up");
-  await page.getByLabel("Title").fill(followUp);
+  await page.getByRole("combobox", { name: "Kind" }).selectOption("follow_up");
+  await page.getByRole("textbox", { name: "Title" }).fill(followUp);
   await page.getByRole("button", { name: "Add action" }).click();
   await expect(page.getByText("Action added.")).toBeVisible();
-  await page.getByLabel("Kind").selectOption("custom");
-  await page.getByLabel("Title").fill(task);
+  await page.getByRole("combobox", { name: "Kind" }).selectOption("custom");
+  await page.getByRole("textbox", { name: "Title" }).fill(task);
   await page.getByRole("button", { name: "Add action" }).click();
   await expect(page.getByRole("listitem").filter({ hasText: task })).toBeVisible();
 
