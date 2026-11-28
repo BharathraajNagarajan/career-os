@@ -21,7 +21,12 @@ from app.core.errors import install_error_handlers
 from app.core.health import router as health_router
 from app.core.logging import configure_logging, get_logger
 from app.core.middleware import REQUEST_ID_HEADER, RequestContextMiddleware
+from app.db.clock import database_now
 from app.evidence.router import router as evidence_router
+from app.home.registry import HomeRegistry
+from app.home.router import router as home_router
+from app.home.service import Clock
+from app.home_registry import build_home_registry
 from app.interactions.router import router as interactions_router
 from app.llm.router import router as llm_router
 from app.opportunities.router import router as opportunities_router
@@ -40,6 +45,8 @@ def create_app(
     identity_provider: IdentityProvider | None = None,
     storage: StorageAdapter | None = None,
     review_registry: ReviewHandlerRegistry | None = None,
+    home_registry: HomeRegistry | None = None,
+    home_clock: Clock = database_now,
 ) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings)
@@ -75,6 +82,8 @@ def create_app(
     app.state.identity_provider = identity_provider
     app.state.settings = settings
     app.state.review_registry = review_registry or build_review_registry()
+    app.state.home_registry = home_registry or build_home_registry()
+    app.state.home_clock = home_clock
     app.state.storage = storage or FilesystemStorage(settings.artifact_storage_dir)
     install_error_handlers(app)
     app.include_router(health_router)
@@ -90,6 +99,7 @@ def create_app(
     app.include_router(actions_router)
     app.include_router(strategy_router)
     app.include_router(evidence_router)
+    app.include_router(home_router)
     register_interaction_source()
     register_action_event_source()
 
