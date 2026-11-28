@@ -19,6 +19,7 @@ from app.db.bootstrap import APP_ROLE, bootstrap
 from app.main import create_app
 from app.review_registry import build_review_registry
 from tests.auth.fake_idp import FAKE_CLIENT_ID, FakeIdentityProvider
+from tests.db.home_helpers import NOW, Clock
 from tests.db.review_helpers import recording_registry
 
 BACKEND = Path(__file__).resolve().parents[2]
@@ -145,6 +146,26 @@ def production_app(
         session_factory=app_sessions,
         identity_provider=idp,
         review_registry=build_review_registry(),
+    )
+    application.dependency_overrides[get_auth_settings] = lambda: auth_settings
+    return application
+
+
+@pytest.fixture
+def clock() -> Clock:
+    return Clock(NOW)
+
+
+@pytest.fixture
+def home_app(
+    db_settings: Settings,
+    app_sessions: sessionmaker[Session],
+    idp: FakeIdentityProvider,
+    auth_settings: AuthSettings,
+    clock: Clock,
+) -> FastAPI:
+    application = create_app(
+        db_settings, session_factory=app_sessions, identity_provider=idp, home_clock=clock
     )
     application.dependency_overrides[get_auth_settings] = lambda: auth_settings
     return application

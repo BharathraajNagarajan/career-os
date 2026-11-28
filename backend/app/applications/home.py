@@ -1,4 +1,4 @@
-from sqlalchemy import and_, exists, func, select
+from sqlalchemy import and_, func, select
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import aliased
 
@@ -62,9 +62,10 @@ class PipelineProvider:
                 DomainEvent.event_type.in_(STAGE_EVENT_TYPES),
                 DomainEvent.occurred_at >= window.recent_start,
                 DomainEvent.occurred_at <= window.now,
-                ~exists().where(
-                    voiding.user_id == DomainEvent.user_id,
-                    voiding.voids_event_id == DomainEvent.id,
+                DomainEvent.id.not_in(
+                    select(voiding.voids_event_id).where(
+                        voiding.user_id == context.user_id, voiding.voids_event_id.is_not(None)
+                    )
                 ),
             )
             .ext(distinct_on(DomainEvent.aggregate_id))

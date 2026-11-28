@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from datetime import datetime, timedelta
+from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
@@ -16,6 +16,8 @@ from app.main import create_app
 from tests.auth.fake_idp import FakeIdentityProvider
 from tests.db.auth_helpers import Persona, make_persona
 from tests.db.home_helpers import (
+    NOW,
+    Clock,
     add_action,
     add_application,
     add_application_event,
@@ -24,43 +26,15 @@ from tests.db.home_helpers import (
     add_interaction,
     add_opportunity,
     add_review_item,
+    get_home,
     row_counts,
     utc,
 )
 
 pytestmark = pytest.mark.db
 
-NOW = utc(2026, 11, 20, 3, 0)
 LOS_ANGELES = "America/Los_Angeles"
 BACKEND = Path(__file__).resolve().parents[2]
-
-
-class Clock:
-    def __init__(self, moment: datetime) -> None:
-        self.moment = moment
-
-    def __call__(self, session: Session) -> datetime:
-        return self.moment
-
-
-@pytest.fixture
-def clock() -> Clock:
-    return Clock(NOW)
-
-
-@pytest.fixture
-def home_app(
-    db_settings: Settings,
-    app_sessions: sessionmaker[Session],
-    idp: FakeIdentityProvider,
-    auth_settings: AuthSettings,
-    clock: Clock,
-) -> FastAPI:
-    application = create_app(
-        db_settings, session_factory=app_sessions, identity_provider=idp, home_clock=clock
-    )
-    application.dependency_overrides[get_auth_settings] = lambda: auth_settings
-    return application
 
 
 @pytest.fixture
@@ -71,13 +45,6 @@ def a(home_app: FastAPI, idp: FakeIdentityProvider) -> Persona:
 @pytest.fixture
 def b(home_app: FastAPI, idp: FakeIdentityProvider) -> Persona:
     return make_persona(home_app, idp, "b")
-
-
-def get_home(persona: Persona, tz: str | None = None) -> dict[str, Any]:
-    response = persona.request("GET", "/api/v1/home", params={"tz": tz} if tz else None)
-    assert response.status_code == 200, response.text
-    body: dict[str, Any] = response.json()
-    return body
 
 
 def group(body: dict[str, Any], key: HomeGroup) -> dict[str, Any]:

@@ -6,7 +6,10 @@ from typing import Any
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from tests.db.auth_helpers import Persona
 from tests.db.contact_helpers import insert_row
+
+NOW = datetime(2026, 11, 20, 3, 0, tzinfo=UTC)
 
 
 def utc(year: int, month: int, day: int, hour: int = 0, minute: int = 0) -> datetime:
@@ -191,3 +194,18 @@ def row_counts(session: Session, tables: list[str]) -> dict[str, int]:
 
 def days_ago(now: datetime, days: float) -> datetime:
     return now - timedelta(days=days)
+
+
+class Clock:
+    def __init__(self, moment: datetime) -> None:
+        self.moment = moment
+
+    def __call__(self, session: Session) -> datetime:
+        return self.moment
+
+
+def get_home(persona: Persona, tz: str | None = None) -> dict[str, Any]:
+    response = persona.request("GET", "/api/v1/home", params={"tz": tz} if tz else None)
+    assert response.status_code == 200, response.text
+    body: dict[str, Any] = response.json()
+    return body
