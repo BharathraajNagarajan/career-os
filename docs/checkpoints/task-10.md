@@ -25,6 +25,14 @@ Also: the five cosmetic fixes from earlier checkpoints, ADR 018 accepted, `docs/
 - Full backend run: all tests passed except `test_boundaries` (the new `review/home.py` was treated as review core); fixed by checking it with its own allow-list, then re-run green.
 - Stack check (normal Compose file, synthetic user removed by account deletion): `migrate` exit 0, `/healthz` 200, `test-login` 404. With `tz=America/Los_Angeles` Now listed the overdue action, the due-today action and the interview in 3 days (`soon`) in that order; Relationships the due follow-up then the inbound contact; Pipeline one application (`applied 1, interviewing 1`, one item: the newest live event); Decide the strategic-company opportunity; Review `extraction 2, chat 1`. The snoozed, done, dismissed and voided cases and the normal-priority opportunity did not appear. 10 calls: 716 ms first, then 58 to 137 ms. Row counts in all 24 tables were identical before and after the calls, and after deletion the user and every owned row were gone.
 - Playwright scenario passed on the e2e stack (21 s, then again 26 s on the final code).
+- Constant statement count is asserted by `tests/db/test_home.py::test_query_count_does_not_grow_with_the_amount_of_data` (same count with 3 and with 63 copies of every row kind; 26 statements per request including authentication, the clock read and savepoints).
+- Latency (60 calls through the HTTP stack, 500 opportunities, 300 applications, 200 actions, 100 interactions, 50 pending reviews): warm p50 67 ms, p95 89 ms. Cold (no planner statistics right after a bulk load) p50 about 508 ms, p95 about 723 ms. The first run showed p95 near 900 ms because a correlated `NOT EXISTS` for voided events became a nested loop without statistics (55 ms versus 1 ms after `ANALYZE`); the filter is now a hashed `NOT IN`, which is stable either way.
+- Live UI check (owner, real Google sign-in, http://localhost:5173) passed, all four batches:
+  - Shell: navigation, budget meter and Sign out; favicon; phone layout is one column with Now first; budget still shown on Settings.
+  - Data: Decide listed a high-priority opportunity; Now ranked overdue, then today, then an interview in 3 days; follow-ups went to Relationships; Apply moved the opportunity into Pipeline (Applied 1, Application submitted) and out of Decide.
+  - Freshness and safety: Complete removed the item without a reload; a new action appeared on Home immediately; an inbound email interaction appeared in Relationships; extraction raised the Review count; Open went to `/review?source=extraction`; an action titled `<img src=x onerror=alert(1)>` rendered as plain text with no alert.
+  - Cosmetic fixes: Company · Title in the contact opportunity dropdown; each badge once; merge updated Other names without a refresh ("Skills merged."); Sign out works. The readable skill-proposal summary could not be seen live because no skill proposals were pending; it is covered by Vitest only.
+  - The owner noted that the Actions form defaults Kind to "Follow up" and created three follow-ups by mistake; Home handled them correctly.
 
 ## Changes outside the expected file set
 
@@ -61,7 +69,9 @@ Also: the five cosmetic fixes from earlier checkpoints, ADR 018 accepted, `docs/
 | Stack check with synthetic user | As described above |
 | Playwright on the e2e stack | Pass; normal stack restored afterwards (`test-login` 404) |
 | Latency (60 calls, 500 opportunities, 300 applications, 200 actions, 100 interactions, 50 reviews) | Warm p50 67.3 ms, p95 88.8 ms; cold p50 507.7 ms, p95 723.3 ms |
-| GitHub Actions | Pending push |
+| Query-count test | `test_query_count_does_not_grow_with_the_amount_of_data`: pass, 26 statements |
+| Live UI check (owner) | Pass, four batches |
+| GitHub Actions | Backend, frontend, secrets and e2e green on `7fcc144` (run 46137602316); see Git state for the final head |
 
 ## Deviations from the frozen spec
 
@@ -76,6 +86,10 @@ None.
 - The spec's "frontend-design guidance" is not a file in the repository; 7A.3 was applied directly.
 - ADR 018 is now Accepted; the frozen spec's own table still says Proposed and was not edited.
 
+## Owner decisions
+
+- The footer "Created by Bharathraaj Nagarajan" stays by owner decision (2026-11-28) and may change later. The only creator-term test in the repository (`test_the_prompt_and_fixtures_contain_no_creator_specific_content`) scans the JD extraction prompt, not the frontend, and CI is green with the footer in place, so nothing flags it.
+
 ## Additions beyond the brief
 
 - `entity_version` on attention items so Complete carries its optimistic-concurrency check.
@@ -85,6 +99,8 @@ None.
 ## Process deviations
 
 - I created several files with shell heredocs early on (the brief said to use the editor tool); later files used the editor tool.
+- The shell heredocs mentioned above went against the brief's instruction to use the editor tool.
+- Playwright (`@playwright/test` and the Chromium download) was installed after asking and with the owner's approval.
 - A full DB test run was started while other Docker work ran, which slowed it; no two pytest sessions overlapped.
 
 ## Unresolved issues
@@ -95,11 +111,13 @@ None.
 - Task 7's "no warning for events dated before the applied date" remains deferred.
 - Home does not confirm review proposals itself.
 - The README sentence that the fake provider extracts no proposals is stale (the e2e run produced proposals); not changed here.
+- Cosmetic, deferred: the Review group on Home shows the age of the oldest pending proposal, not the newest.
+- Cosmetic, deferred: the Actions form defaults Kind to "Follow up", which is easy to miss.
 
 ## Git state
 
-Branch `task-10-home` from `main` at bb45db1. Commits: brief, providers and endpoint, shell and Home page, test sign-in and e2e, e2e CI job, latency, docs and boundary fix, this checkpoint. Not merged. PR URL and CI status: recorded in the hand-off message after the push.
+Branch `task-10-home` from `main` at bb45db1. Commits: brief, providers and endpoint, shell and Home page, test sign-in and e2e, e2e CI job, latency, docs and boundary fix, this checkpoint. Not merged. Pushed to `origin`; no PR. Compare URL: https://github.com/BharathraajNagarajan/career-os/compare/main...task-10-home. CI on `7fcc144` (run 46137602316): backend, frontend, e2e and secrets succeeded; the head after this documentation commit is reported in the hand-off message.
 
 ## Recommendation
 
-Approve once the live UI check passes and GitHub Actions is green for backend, frontend, secrets and e2e.
+Approve. The live UI check passed and GitHub Actions is green for backend, frontend, secrets and e2e.
