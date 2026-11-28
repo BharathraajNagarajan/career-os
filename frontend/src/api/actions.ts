@@ -65,14 +65,22 @@ export async function snoozeAction(
   );
 }
 
-export async function finishAction(
-  action: RecruitingAction,
+export async function commandAction(
+  id: string,
+  expectedStateVersion: number,
   command: "complete" | "dismiss",
 ): Promise<RecruitingAction> {
   return readJson(
-    await apiFetch(`/api/v1/actions/${action.id}/${command}`, {
+    await apiFetch(`/api/v1/actions/${id}/${command}`, {
       method: "POST",
-      json: { expected_state_version: action.state_version },
+      json: { expected_state_version: expectedStateVersion },
     }),
   );
+}
+
+export function finishAction(
+  action: RecruitingAction,
+  command: "complete" | "dismiss",
+): Promise<RecruitingAction> {
+  return commandAction(action.id, action.state_version, command);
 }

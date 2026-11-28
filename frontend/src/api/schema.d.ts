@@ -541,6 +541,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/home": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Home */
+        get: operations["get_home_api_v1_home_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/interactions": {
         parameters: {
             query?: never;
@@ -1426,6 +1443,29 @@ export interface components {
             application: components["schemas"]["ApplicationResponse"];
             opportunity: components["schemas"]["OpportunityDetail"];
         };
+        /** AttentionItem */
+        AttentionItem: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            entity_ref: components["schemas"]["EntityRef"];
+            /** Entity Version */
+            entity_version?: number | null;
+            kind: components["schemas"]["AttentionKind"];
+            primary_action: components["schemas"]["PrimaryAction"];
+            /** Subtitle */
+            subtitle: string;
+            /** Title */
+            title: string;
+            urgency: components["schemas"]["Urgency"];
+        };
+        /**
+         * AttentionKind
+         * @enum {string}
+         */
+        AttentionKind: "action_due" | "interview_upcoming" | "review_pending" | "stage_changed" | "decision_needed" | "follow_up_due" | "inbound_interaction";
         /** BadgeResponse */
         BadgeResponse: {
             /** Claim Count */
@@ -1903,6 +1943,17 @@ export interface components {
          * @enum {string}
          */
         EngagementType: "full_time" | "part_time" | "contract" | "internship" | "unspecified";
+        /** EntityRef */
+        EntityRef: {
+            /** Id */
+            id: string;
+            type: components["schemas"]["EntityType"];
+        };
+        /**
+         * EntityType
+         * @enum {string}
+         */
+        EntityType: "opportunity" | "application" | "contact" | "action" | "interaction" | "review_source";
         /** ErrorBody */
         ErrorBody: {
             /** Code */
@@ -1946,6 +1997,20 @@ export interface components {
          * @enum {string}
          */
         ExtractionStatus: "pending" | "succeeded" | "failed";
+        /** GroupResponse */
+        GroupResponse: {
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /** Error Code */
+            error_code: string | null;
+            /** Items */
+            items: components["schemas"]["AttentionItem"][];
+            key: components["schemas"]["HomeGroup"];
+            /** Total */
+            total: number;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -1969,6 +2034,23 @@ export interface components {
             status: "ok";
             /** Version */
             version: string;
+        };
+        /**
+         * HomeGroup
+         * @enum {string}
+         */
+        HomeGroup: "now" | "pipeline" | "decide" | "review" | "relationships";
+        /** HomeResponse */
+        HomeResponse: {
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            /** Groups */
+            groups: components["schemas"]["GroupResponse"][];
+            /** Tz */
+            tz: string;
         };
         /** IngestRequest */
         IngestRequest: {
@@ -2331,6 +2413,11 @@ export interface components {
             /** Sections */
             sections?: components["schemas"]["OutlineSection"][];
         };
+        /**
+         * PrimaryAction
+         * @enum {string}
+         */
+        PrimaryAction: "open" | "confirm" | "complete" | "decide";
         /**
          * Priority
          * @enum {string}
@@ -2997,6 +3084,11 @@ export interface components {
             /** Voids Event Id */
             voids_event_id: string | null;
         };
+        /**
+         * Urgency
+         * @enum {string}
+         */
+        Urgency: "now" | "soon" | "later";
         /**
          * UserStatus
          * @enum {string}
@@ -5560,6 +5652,55 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_home_api_v1_home_get: {
+        parameters: {
+            query?: {
+                tz?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HomeResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

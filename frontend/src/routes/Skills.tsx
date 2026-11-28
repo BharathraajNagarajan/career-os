@@ -79,14 +79,16 @@ function AddSkillForm() {
 }
 
 function SkillRow({ skill }: { skill: SkillSummary }) {
+  const headline = headlineLabel(skill.headline);
+  const shownBadges = skill.badges.filter((badge) => badgeLabel(badge) !== headline);
   return (
     <li>
       <Link to={`/skills/${skill.id}`}>{skill.canonical_name}</Link>
       <br />
-      <span>{headlineLabel(skill.headline)}</span>
-      {skill.badges.length > 0 && (
+      <span>{headline}</span>
+      {shownBadges.length > 0 && (
         <ul aria-label={`Evidence for ${skill.canonical_name}`}>
-          {skill.badges.map((badge) => (
+          {shownBadges.map((badge) => (
             <li key={`${badge.evidence_class}-${badge.engagement_type ?? ""}`}>
               {badgeLabel(badge)}
             </li>

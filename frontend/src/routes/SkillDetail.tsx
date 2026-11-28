@@ -172,6 +172,7 @@ function GapSection({ skill }: { skill: SkillDetailData }) {
 }
 
 function MergeSection({ skill }: { skill: SkillDetailData }) {
+  const client = useQueryClient();
   const refresh = useRefresh();
   const [chosen, setChosen] = useState("");
   const others = useQuery({
@@ -186,8 +187,9 @@ function MergeSection({ skill }: { skill: SkillDetailData }) {
       }
       return mergeSkills(skill, target);
     },
-    onSuccess: async () => {
+    onSuccess: async (merged) => {
       setChosen("");
+      client.setQueryData(skillKey(skill.id), merged);
       await refresh();
     },
   });

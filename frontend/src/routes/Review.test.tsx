@@ -447,4 +447,46 @@ describe("Review of extracted evidence", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Confirm the change of class");
   });
+
+  it("shows a skill proposal as a readable summary, not raw JSON", async () => {
+    mockApi((call) => {
+      if (call.url === "/api/v1/review-items?status=pending") {
+        return jsonResponse([
+          item({
+            proposal_type: "skill",
+            proposed_payload: { schema_version: 1, name: "Synthetic skill", resume_id: "r1" },
+            confidence: 0.8,
+            rationale: "Seen in a synthetic note",
+          }),
+        ]);
+      }
+      if (call.url === "/api/v1/resumes") {
+        return jsonResponse([{ id: "r1", label: "Synthetic resume" }]);
+      }
+      return undefined;
+    });
+
+    const { container } = renderPage(<Review />);
+
+    expect(await screen.findByText("Synthetic skill")).toBeInTheDocument();
+    expect(await screen.findByText("From resume: Synthetic resume")).toBeInTheDocument();
+    expect(screen.getByText(/Confidence: 80%/)).toBeInTheDocument();
+    expect(screen.getByText("Seen in a synthetic note")).toBeInTheDocument();
+    expect(container.querySelector("pre")).toBeNull();
+    expect(container.textContent).not.toContain("schema_version");
+  });
+
+  it("filters to one source when opened from Home", async () => {
+    serve([
+      item({ id: "from-extraction", source: "extraction", rationale: "Extraction rationale" }),
+      item({ id: "from-chat", source: "chat", rationale: "Chat rationale" }),
+    ]);
+
+    renderPage(<Review />, { path: "/review", entry: "/review?source=chat" });
+
+    expect(await screen.findByText("Chat rationale")).toBeInTheDocument();
+    expect(screen.queryByText("Extraction rationale")).not.toBeInTheDocument();
+    expect(screen.getByText(/Showing proposals from chat/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Show all" })).toHaveAttribute("href", "/review");
+  });
 });

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 
 import { fetchResumes } from "../api/resumes";
 import {
@@ -12,7 +13,7 @@ import {
 } from "../api/review";
 import type { BatchConfirmResult, ReviewItem } from "../api/review";
 import { ClaimReviewEditor } from "./ClaimReviewEditor";
-import { asClaimPayload } from "./claimPayload";
+import { asClaimPayload, asSkillPayload } from "./claimPayload";
 import { classificationLabel } from "./evidenceLabels";
 import { batchFailureMessage, reviewErrorMessage, shouldRefresh } from "./reviewMessages";
 
@@ -30,6 +31,16 @@ function parseEdit(raw: string): Record<string, unknown> | null {
   return null;
 }
 
+const SOURCE_NAMES: Record<string, string> = {
+  extraction: "resume extraction",
+  chat: "chat",
+  gmail: "Gmail",
+};
+
+function humanizeSource(source: string): string {
+  return SOURCE_NAMES[source] ?? "one source";
+}
+
 function summary(item: ReviewItem): string {
   const claim = asClaimPayload(item);
   if (claim !== null) {
@@ -44,11 +55,13 @@ interface ReviewCardProps {
   selected: boolean;
   onToggle: () => void;
   onNotice: (message: string | null) => void;
+  resumeLabel: (id: string) => string;
 }
 
-function ReviewCard({ item, selected, onToggle, onNotice }: ReviewCardProps) {
+function ReviewCard({ item, selected, onToggle, onNotice, resumeLabel }: ReviewCardProps) {
   const client = useQueryClient();
   const claim = asClaimPayload(item);
+  const skill = asSkillPayload(item);
   const [mode, setMode] = useState<"view" | "edit" | "reject">("view");
   const [draft, setDraft] = useState(() => JSON.stringify(item.proposed_payload, null, 2));
   const [note, setNote] = useState("");
@@ -98,9 +111,18 @@ function ReviewCard({ item, selected, onToggle, onNotice }: ReviewCardProps) {
         {item.confidence !== null && <> · Confidence: {Math.round(item.confidence * 100)}%</>}
       </p>
       {item.rationale && <p>{item.rationale}</p>}
-      {claim === null ? (
+      {claim === null && skill !== null && (
+        <div>
+          <p>
+            <strong>{skill.name}</strong>
+          </p>
+          <p>From resume: {resumeLabel(skill.resume_id)}</p>
+        </div>
+      )}
+      {claim === null && skill === null && (
         <pre>{JSON.stringify(item.proposed_payload, null, 2)}</pre>
-      ) : (
+      )}
+      {claim !== null && (
         <div>
           <p>{claim.statement}</p>
           <p>
@@ -277,8 +299,13 @@ export function Review() {
     },
   });
 
+  const [params] = useSearchParams();
+  const sourceFilter = params.get("source");
   const labels = new Map((resumes.data ?? []).map((resume) => [resume.id, resume.label]));
-  const pending = items.data ?? [];
+  const resumeLabel = (id: string) => labels.get(id) ?? "a resume";
+  const pending = (items.data ?? []).filter(
+    (item) => sourceFilter === null || item.source === sourceFilter,
+  );
   const chosen = pending.filter((item) => selected.has(item.id));
   const failures = outcome?.results.filter((result) => !result.ok) ?? [];
 
@@ -313,8 +340,13 @@ export function Review() {
       {notice && <p role="alert">{notice}</p>}
       {items.isPending && <p role="status">Loading…</p>}
       {items.isError && <p role="alert">Could not load review items.</p>}
-      {items.isSuccess && items.data.length === 0 && <p>Nothing to review.</p>}
-      {items.isSuccess && items.data.length > 0 && (
+      {sourceFilter !== null && (
+        <p>
+          Showing proposals from {humanizeSource(sourceFilter)}. <Link to="/review">Show all</Link>
+        </p>
+      )}
+      {items.isSuccess && pending.length === 0 && <p>Nothing to review.</p>}
+      {items.isSuccess && pending.length > 0 && (
         <>
           <p>
             <button
@@ -346,7 +378,7 @@ export function Review() {
               )}
             </div>
           )}
-          {groupItems(items.data, labels).map((group) => (
+          {groupItems(pending, labels).map((group) => (
             <section key={group.key} aria-label={group.title}>
               <h2>{group.title}</h2>
               <p>
@@ -369,6 +401,7 @@ export function Review() {
                       toggle(item.id);
                     }}
                     onNotice={setNotice}
+                    resumeLabel={resumeLabel}
                   />
                 ))}
               </ul>

@@ -23,6 +23,7 @@ import type {
 } from "../api/contacts";
 import { OPPORTUNITIES_KEY, fetchOpportunities } from "../api/opportunities";
 import { InteractionForm } from "./InteractionForm";
+import { opportunityLabel } from "./opportunityLabel";
 import {
   humanizeWord,
   relationshipErrorMessage,
@@ -346,7 +347,7 @@ function OpportunityLinks({ contact }: { contact: Detail }) {
             <option value="">Choose an opportunity</option>
             {opportunities.data?.map((opportunity) => (
               <option key={opportunity.id} value={opportunity.id}>
-                {opportunity.title ?? "Untitled opportunity"}
+                {opportunityLabel(opportunity)}
               </option>
             ))}
           </select>
