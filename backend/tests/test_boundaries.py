@@ -69,7 +69,7 @@ def test_only_the_anthropic_adapter_imports_the_sdk() -> None:
 
 
 def test_gateway_core_cannot_reach_tokens_sessions_credentials_or_other_repositories() -> None:
-    core = [path for path in python_files(APP / "llm") if path.name != "router.py"]
+    core = [path for path in python_files(APP / "llm") if path.name not in {"router.py", "home.py"}]
 
     assert core
     for path in core:
@@ -85,11 +85,21 @@ def test_llm_router_only_adds_http_dependencies() -> None:
 
 
 def test_review_framework_cannot_reach_domain_tables_or_the_llm_layer() -> None:
-    core = [path for path in python_files(APP / "review") if path.name != "router.py"]
+    core = [
+        path for path in python_files(APP / "review") if path.name not in {"router.py", "home.py"}
+    ]
 
     assert core
     for path in core:
         assert violations(path, allowed=REVIEW_ALLOWED, models=REVIEW_MODELS) == [], path.name
+    assert (
+        violations(
+            APP / "review" / "home.py",
+            allowed=REVIEW_ALLOWED | {"app.home.contract"},
+            models=REVIEW_MODELS,
+        )
+        == []
+    )
     assert (
         violations(
             APP / "review" / "router.py",

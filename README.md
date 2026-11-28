@@ -121,6 +121,24 @@ Paste a job description on the Opportunities page (optionally with the source UR
 
 On an opportunity you can Save, Skip, Apply or Close it; the server says which of those are allowed and the page only shows those. Apply records that you applied (nothing is sent anywhere) and creates the application in the same transaction. On the application you record what happened (assessment received, interview scheduled, rejected and so on, dated when it really happened, even in the past), void a mistaken entry, or reopen a closed application. History is append-only: voiding adds a correction event and the entry stays in the timeline, marked. The stage is always recomputed from the events, so it cannot disagree with the history. No model call is involved. See [docs/architecture/state-machines.md](docs/architecture/state-machines.md).
 
+## Home
+
+Home answers "what deserves my attention now?" from deterministic queries and never calls the model. It has five groups (Now, Pipeline, Decide, Review, Relationships); empty groups collapse to one quiet line, each group shows at most five items with a count and a "see all" link, and every item has exactly one primary action. The app shell (navigation, sign-out and the AI budget indicator) wraps every signed-in page, and the design tokens live once at the top of [frontend/src/styles.css](frontend/src/styles.css). See [docs/architecture/home.md](docs/architecture/home.md).
+
+### End-to-end tests
+
+The Playwright suite runs the manual workflow against a real Docker Compose stack, signing in through a test-only stub (`POST /api/v1/auth/test-login`, synthetic `@example.test` identities only). The stub exists only when `AUTH_TEST_IDP_ENABLED=true`, which only [infra/docker-compose.e2e.yml](infra/docker-compose.e2e.yml) sets (together with the fake model provider); the settings refuse to start with it on in production. Run it from a clean shell (variables in your shell override the env file):
+
+```bash
+docker compose --env-file .env -f infra/docker-compose.yml -f infra/docker-compose.e2e.yml up --build -d
+cd frontend
+npm ci
+npm run e2e:install   # once: downloads Chromium for Playwright
+npm run e2e           # report in frontend/playwright-report
+```
+
+Afterwards restart the normal stack without the second `-f` file so the stub is gone again. CI runs the same steps in the `e2e` job and uploads the report when it fails.
+
 ## Database, migrations and database tests
 
 ### Evidence and skills
