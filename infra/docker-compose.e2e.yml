@@ -1,0 +1,18 @@
+x-fake-llm: &fake-llm
+  LLM_PROVIDER: fake
+  LLM_MODEL_FAST: fake-fast
+  LLM_MODEL_REASONING: fake-reasoning
+  LLM_MODEL_PRICES: '{"fake-fast":{"input_usd_per_mtok":"1","output_usd_per_mtok":"5"},"fake-reasoning":{"input_usd_per_mtok":"1","output_usd_per_mtok":"5"}}'
+  ANTHROPIC_API_KEY: ""
+
+services:
+  api:
+    environment:
+      <<: *fake-llm
+      AUTH_TEST_IDP_ENABLED: "true"
+      SESSION_COOKIE_SECURE: "false"
+      APP_BASE_URL: http://localhost:5173
+  worker:
+    environment:
+      <<: *fake-llm
+      WORKER_POLL_INTERVAL_SECONDS: "1"

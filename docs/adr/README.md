@@ -21,7 +21,7 @@ Each ADR is immutable once accepted. A change is a new ADR that supersedes the o
 | [015](015-first-class-skill-inventory-with-derived-categories.md) | First-class Skill Inventory with derived categories | Proposed |
 | [016](016-internship-as-an-engagement-type.md) | Internship as an engagement type | Accepted (O-10, revision 3) |
 | [017](017-chat-to-evidence-only-through-structured-proposals.md) | Chat-to-evidence only through structured proposals | Proposed |
-| [018](018-home-built-on-attention-providers.md) | Home built on attention providers | Proposed |
+| [018](018-home-built-on-attention-providers.md) | Home built on attention providers | Accepted |
 | [019](019-outreach-without-new-tables.md) | Outreach without new tables | Proposed |
 | [020](020-phase-1-split-into-1a-and-1b.md) | Phase 1 split into 1A and 1B | Accepted (O-11, revision 3) |
 | [021](021-staleness-by-basis-comparison-explicit-re-run.md) | Staleness by basis comparison, explicit re-run | Accepted (O-12, revision 3) |

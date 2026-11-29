@@ -567,6 +567,70 @@
         "title": "ApplyResponse",
         "type": "object"
       },
+      "AttentionItem": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "entity_ref": {
+            "$ref": "#/components/schemas/EntityRef"
+          },
+          "entity_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Version"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AttentionKind"
+          },
+          "primary_action": {
+            "$ref": "#/components/schemas/PrimaryAction"
+          },
+          "subtitle": {
+            "title": "Subtitle",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "urgency": {
+            "$ref": "#/components/schemas/Urgency"
+          }
+        },
+        "required": [
+          "kind",
+          "urgency",
+          "title",
+          "subtitle",
+          "entity_ref",
+          "primary_action",
+          "at"
+        ],
+        "title": "AttentionItem",
+        "type": "object"
+      },
+      "AttentionKind": {
+        "enum": [
+          "action_due",
+          "interview_upcoming",
+          "review_pending",
+          "stage_changed",
+          "decision_needed",
+          "follow_up_due",
+          "inbound_interaction"
+        ],
+        "title": "AttentionKind",
+        "type": "string"
+      },
       "BadgeResponse": {
         "properties": {
           "claim_count": {
@@ -1951,6 +2015,35 @@
         "title": "EngagementType",
         "type": "string"
       },
+      "EntityRef": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/EntityType"
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "title": "EntityRef",
+        "type": "object"
+      },
+      "EntityType": {
+        "enum": [
+          "opportunity",
+          "application",
+          "contact",
+          "action",
+          "interaction",
+          "review_source"
+        ],
+        "title": "EntityType",
+        "type": "string"
+      },
       "ErrorBody": {
         "properties": {
           "code": {
@@ -2069,6 +2162,51 @@
         "title": "ExtractionStatus",
         "type": "string"
       },
+      "GroupResponse": {
+        "properties": {
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Counts",
+            "type": "object"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AttentionItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "key": {
+            "$ref": "#/components/schemas/HomeGroup"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "items",
+          "total",
+          "counts",
+          "error_code"
+        ],
+        "title": "GroupResponse",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -2132,6 +2270,45 @@
           "version"
         ],
         "title": "HealthResponse",
+        "type": "object"
+      },
+      "HomeGroup": {
+        "enum": [
+          "now",
+          "pipeline",
+          "decide",
+          "review",
+          "relationships"
+        ],
+        "title": "HomeGroup",
+        "type": "string"
+      },
+      "HomeResponse": {
+        "properties": {
+          "generated_at": {
+            "format": "date-time",
+            "title": "Generated At",
+            "type": "string"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/GroupResponse"
+            },
+            "minItems": 1,
+            "title": "Groups",
+            "type": "array"
+          },
+          "tz": {
+            "title": "Tz",
+            "type": "string"
+          }
+        },
+        "required": [
+          "generated_at",
+          "tz",
+          "groups"
+        ],
+        "title": "HomeResponse",
         "type": "object"
       },
       "IngestRequest": {
@@ -3248,6 +3425,16 @@
         ],
         "title": "ParsedOutline",
         "type": "object"
+      },
+      "PrimaryAction": {
+        "enum": [
+          "open",
+          "confirm",
+          "complete",
+          "decide"
+        ],
+        "title": "PrimaryAction",
+        "type": "string"
       },
       "Priority": {
         "enum": [
@@ -5245,6 +5432,15 @@
         ],
         "title": "TimelineEntryResponse",
         "type": "object"
+      },
+      "Urgency": {
+        "enum": [
+          "now",
+          "soon",
+          "later"
+        ],
+        "title": "Urgency",
+        "type": "string"
       },
       "UserStatus": {
         "enum": [
@@ -8824,6 +9020,70 @@
         "summary": "Merge Contacts",
         "tags": [
           "contacts"
+        ]
+      }
+    },
+    "/api/v1/home": {
+      "get": {
+        "operationId": "get_home_api_v1_home_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "tz",
+            "required": false,
+            "schema": {
+              "default": "UTC",
+              "maxLength": 64,
+              "title": "Tz",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HomeResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Get Home",
+        "tags": [
+          "home"
         ]
       }
     },

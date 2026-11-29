@@ -1,5 +1,5 @@
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 
 const apiTarget = process.env.VITE_API_PROXY_TARGET ?? "http://localhost:8000";
 const usePolling = process.env.VITE_USE_POLLING === "true";
@@ -20,5 +20,6 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./src/test-setup.ts"],
     restoreMocks: true,
+    exclude: [...configDefaults.exclude, "e2e/**"],
   },
 });

@@ -409,6 +409,16 @@ PROTECTED: dict[Route_, IsolationCase] = {
         foreign_params=lambda personas: {"lane_id": personas.a_ids["lane"]},
         a_untouched=assert_a_lane_untouched,
     ),
+    ("GET", "/api/v1/home"): IsolationCase(
+        "/api/v1/home",
+        list_ids=lambda body: {
+            item["entity_ref"]["id"]
+            for group in body["groups"]
+            for item in group["items"]
+            if item["entity_ref"]["type"] != "review_source"
+        },
+        a_foreign_ids=lambda personas: {personas.a_ids["application"], personas.a_ids["action"]},
+    ),
     ("GET", "/api/v1/llm/budget"): IsolationCase(
         "/api/v1/llm/budget", a_untouched=assert_a_budget_untouched
     ),

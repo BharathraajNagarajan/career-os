@@ -21,3 +21,20 @@ export function asClaimPayload(item: ReviewItem): ClaimPayload | null {
   }
   return payload as unknown as ClaimPayload;
 }
+
+export interface SkillPayload {
+  name: string;
+  resume_id: string;
+}
+
+export function asSkillPayload(item: ReviewItem): SkillPayload | null {
+  const payload = item.proposed_payload;
+  if (
+    item.proposal_type !== "skill" ||
+    typeof payload.name !== "string" ||
+    typeof payload.resume_id !== "string"
+  ) {
+    return null;
+  }
+  return { name: payload.name, resume_id: payload.resume_id };
+}

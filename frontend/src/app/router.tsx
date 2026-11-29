@@ -7,7 +7,7 @@ import { Claims } from "../routes/Claims";
 import { Companies } from "../routes/Companies";
 import { ContactDetail } from "../routes/ContactDetail";
 import { Contacts } from "../routes/Contacts";
-import { HomePlaceholder } from "../routes/HomePlaceholder";
+import { Home } from "../routes/Home";
 import { Lanes } from "../routes/Lanes";
 import { OpportunityDetail } from "../routes/OpportunityDetail";
 import { Opportunities } from "../routes/Opportunities";
@@ -19,6 +19,7 @@ import { Skills } from "../routes/Skills";
 import { Settings } from "../routes/Settings";
 import { SignIn } from "../routes/SignIn";
 import { StrategyRules } from "../routes/StrategyRules";
+import { AppShell } from "./AppShell";
 import { Layout } from "./Layout";
 import { RequireAuth } from "./RequireAuth";
 
@@ -31,24 +32,29 @@ export const router = createBrowserRouter([
       {
         element: <RequireAuth />,
         children: [
-          { index: true, element: <HomePlaceholder /> },
-          { path: "profile", element: <Profile /> },
-          { path: "resumes", element: <Resumes /> },
-          { path: "lanes", element: <Lanes /> },
-          { path: "opportunities", element: <Opportunities /> },
-          { path: "opportunities/:opportunityId", element: <OpportunityDetail /> },
-          { path: "applications", element: <Applications /> },
-          { path: "companies", element: <Companies /> },
-          { path: "contacts", element: <Contacts /> },
-          { path: "contacts/:contactId", element: <ContactDetail /> },
-          { path: "actions", element: <Actions /> },
-          { path: "rules", element: <StrategyRules /> },
-          { path: "skills", element: <Skills /> },
-          { path: "skills/:skillId", element: <SkillDetail /> },
-          { path: "claims", element: <Claims /> },
-          { path: "claims/:claimId", element: <ClaimDetail /> },
-          { path: "review", element: <Review /> },
-          { path: "settings", element: <Settings /> },
+          {
+            element: <AppShell />,
+            children: [
+              { index: true, element: <Home /> },
+              { path: "profile", element: <Profile /> },
+              { path: "resumes", element: <Resumes /> },
+              { path: "lanes", element: <Lanes /> },
+              { path: "opportunities", element: <Opportunities /> },
+              { path: "opportunities/:opportunityId", element: <OpportunityDetail /> },
+              { path: "applications", element: <Applications /> },
+              { path: "companies", element: <Companies /> },
+              { path: "contacts", element: <Contacts /> },
+              { path: "contacts/:contactId", element: <ContactDetail /> },
+              { path: "actions", element: <Actions /> },
+              { path: "rules", element: <StrategyRules /> },
+              { path: "skills", element: <Skills /> },
+              { path: "skills/:skillId", element: <SkillDetail /> },
+              { path: "claims", element: <Claims /> },
+              { path: "claims/:claimId", element: <ClaimDetail /> },
+              { path: "review", element: <Review /> },
+              { path: "settings", element: <Settings /> },
+            ],
+          },
         ],
       },
     ],

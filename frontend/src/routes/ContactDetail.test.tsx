@@ -42,6 +42,13 @@ function serve(initial: Partial<Detail> = {}, command?: (call: RecordedCall) => 
         },
       ]);
     }
+    if (call.method === "GET" && call.url === "/api/v1/opportunities") {
+      return jsonResponse([
+        { id: "opp-1", title: "Staff Widget Engineer", company: { id: "c1", name: "Example Corp" } },
+        { id: "opp-2", title: "Untitled role", company: null },
+        { id: "opp-3", title: null, company: null },
+      ]);
+    }
     if (call.method === "GET") {
       return jsonResponse([]);
     }
@@ -240,5 +247,17 @@ describe("ContactDetail", () => {
 
     await screen.findByRole("heading", { name: hostile });
     expect(container.querySelector("img")).toBeNull();
+  });
+
+  it("lists opportunities as Company · Title in the link dropdown", async () => {
+    serve();
+    renderPage(<ContactDetail />, ROUTE);
+
+    const select = await screen.findByLabelText("Opportunity");
+    expect(
+      await within(select).findByRole("option", { name: "Example Corp · Staff Widget Engineer" }),
+    ).toBeInTheDocument();
+    expect(within(select).getByRole("option", { name: "Untitled role" })).toBeInTheDocument();
+    expect(within(select).getByRole("option", { name: "Untitled opportunity" })).toBeInTheDocument();
   });
 });

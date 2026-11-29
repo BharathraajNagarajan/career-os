@@ -62,9 +62,9 @@ describe("Skills", () => {
     expect(python).toHaveTextContent("Professional (Full-time)");
     const badges = within(python).getByRole("list", { name: "Evidence for Python" });
     expect(within(badges).getAllByRole("listitem").map((item) => item.textContent)).toEqual([
-      "Professional (Full-time)",
       "Project",
     ]);
+    expect(python.textContent.match(/Professional \(Full-time\)/g)).toHaveLength(1);
     expect(python).toHaveTextContent("Name appears in the text of 1 resume (not proof of proficiency)");
   });
 
@@ -75,6 +75,7 @@ describe("Skills", () => {
 
     const sql = (await screen.findByRole("link", { name: "SQL" })).closest("li") as HTMLElement;
     expect(sql).toHaveTextContent("Professional (Internship)");
+    expect(sql.textContent.match(/Professional \(Internship\)/g)).toHaveLength(1);
     expect(sql).not.toHaveTextContent("Full-time");
   });
 

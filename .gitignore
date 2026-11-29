@@ -20,3 +20,6 @@ dist/
 .vscode/
 .claude/*
 !.claude/settings.json
+
+frontend/playwright-report/
+frontend/test-results/

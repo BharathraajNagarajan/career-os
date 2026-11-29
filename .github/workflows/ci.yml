@@ -86,6 +86,60 @@ jobs:
       - run: npm run test
       - run: npm run build
 
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      COMPOSE: docker compose --env-file .env -f infra/docker-compose.yml -f infra/docker-compose.e2e.yml
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Throwaway environment for the Compose stack
+        run: |
+          {
+            echo "POSTGRES_DB=career_os"
+            echo "POSTGRES_USER=ci"
+            echo "POSTGRES_PASSWORD=ci-password"
+            echo "APP_DB_PASSWORD=ci-app-password"
+            echo "SESSION_SECRET=ci-throwaway-session-secret-0123456789"
+          } > .env
+      - run: npm ci --no-audit --no-fund
+        working-directory: frontend
+      - run: npm run e2e:install -- --with-deps
+        working-directory: frontend
+      - name: Build and start the e2e stack
+        run: $COMPOSE up --build -d
+      - name: Wait for the app
+        run: |
+          for attempt in $(seq 1 90); do
+            if curl -fsS http://localhost:5173/healthz > /dev/null; then exit 0; fi
+            sleep 3
+          done
+          $COMPOSE ps
+          $COMPOSE logs --tail=100
+          exit 1
+      - run: npm run e2e
+        working-directory: frontend
+      - name: Compose logs
+        if: failure()
+        run: $COMPOSE logs --tail=200
+      - name: Upload the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            frontend/playwright-report
+            frontend/test-results
+          retention-days: 7
+      - name: Stop the stack
+        if: always()
+        run: $COMPOSE down -v
+
   secrets:
     runs-on: ubuntu-latest
     env:

@@ -217,6 +217,28 @@ describe("SkillDetail", () => {
     expect(screen.queryByRole("option", { name: "Widgets" })).toBeNull();
   });
 
+  it("shows the merged name under Other names right after a merge, without a reload", async () => {
+    const merged = skillDetail({ state_version: 2, aliases: ["Gadgets"] });
+    serve(skillDetail({ aliases: [] }), (call, state) => {
+      if (call.method === "POST") {
+        state.skill = merged;
+        return jsonResponse(merged);
+      }
+      return undefined;
+    });
+    renderPage(<SkillDetail />, ROUTE);
+
+    await screen.findByRole("option", { name: "Gadgets" });
+    fireEvent.change(screen.getByLabelText("Skill to merge into Widgets"), {
+      target: { value: "skill-2" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Merge into Widgets" }));
+
+    await waitFor(() => {
+      expect(screen.getByLabelText(/Other names/)).toHaveValue("Gadgets");
+    });
+  });
+
   it("sends edited names and the note, then confirms", async () => {
     const { calls } = serve(skillDetail({ aliases: ["Gizmos"] }), (call) =>
       call.method === "PATCH" ? jsonResponse(skillDetail({ state_version: 2 })) : undefined,
